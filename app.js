@@ -239,7 +239,7 @@
       const p = db.patients.find(x=>x.id===e.patientId);
       return '<tr><td><b class="receipt-text">'+escapeHTML(e.receiptNo)+'</b></td><td><b>'+escapeHTML(p?.name||"Unknown patient")+'</b></td><td>'+escapeHTML(e.procedureType)+'</td><td>'+displayDate(e.procedureDate)+'</td><td>'+escapeHTML(e.doctor||"—")+'</td><td><button class="row-btn" data-print-endo="'+escapeHTML(e.id)+'">Print report</button></td></tr>';
     }).join("") + '</tbody></table></div>';
-    $("[data-print-endo]",target).forEach(btn=>btn.addEventListener("click",()=>printEndoscopy(btn.dataset.printEndo)));
+    $("[data-print-endo]",target).forEach(btn=>btn.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();printEndoscopy(btn.dataset.printEndo);}));
   }
   function printEndoscopy(id) {
     const e = db.endoscopies.find(x=>x.id===id);
