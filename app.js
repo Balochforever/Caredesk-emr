@@ -166,7 +166,7 @@
       <section class="panel linked-placeholder"><div class="panel-heading"><div><h3>Linked medical records</h3><p>Records connected to this OPD receipt number.</p></div></div><div class="linked-grid"><div><b>Endoscopy</b>${(db.endoscopies||[]).filter(e=>e.visitId===visit.id || (e.receiptNo||"").toLowerCase()===(visit.receiptNo||"").toLowerCase()).length ? (db.endoscopies||[]).filter(e=>e.visitId===visit.id || (e.receiptNo||"").toLowerCase()===(visit.receiptNo||"").toLowerCase()).sort((a,b)=>(b.procedureDate||"").localeCompare(a.procedureDate||"")).map(e=>'<div class="linked-record"><strong>'+escapeHTML(e.procedureType||"Endoscopy")+'</strong><small>'+displayDate(e.procedureDate)+' · '+escapeHTML(e.doctor||"Endoscopist not recorded")+'</small><p><b>Findings:</b> '+escapeHTML(e.findings||"—")+'</p>'+(e.impression?'<p><b>Impression:</b> '+escapeHTML(e.impression)+'</p>':'')+(e.recommendations?'<p><b>Recommendations:</b> '+escapeHTML(e.recommendations)+'</p>':'')+'<button type="button" class="row-btn" data-print-linked-endo="'+escapeHTML(e.id)+'">Print report</button></div>').join("") : '<span>No endoscopy records linked to this OPD visit yet.</span>'}</div><div><b>Prescriptions</b><span>No prescription records linked yet. Prescription management is planned for Stage 4.</span></div></div></section>`;
     setView("detail","Patient Record");
   }
-  document.addEventListener("click",event=>{const button=event.target.closest("[data-print-linked-endo]");if(button){event.preventDefault();printEndoscopy(button.dataset.printLinkedEndo);}});\n  function findByReceipt() {
+  document.addEventListener("click",event=>{const button=event.target.closest("[data-print-endo],[data-print-linked-endo]");if(button){event.preventDefault();const id=button.dataset.printEndo||button.dataset.printLinkedEndo;printEndoscopy(id);}});\n  function findByReceipt() {
     const value = $("#receiptSearch").value.trim().toUpperCase();
     if (!value) return notify("Enter an OPD receipt number first.");
     const visit = db.visits.find(v=>v.receiptNo.toUpperCase()===value);
@@ -239,7 +239,7 @@
       const p = db.patients.find(x=>x.id===e.patientId);
       return '<tr><td><b class="receipt-text">'+escapeHTML(e.receiptNo)+'</b></td><td><b>'+escapeHTML(p?.name||"Unknown patient")+'</b></td><td>'+escapeHTML(e.procedureType)+'</td><td>'+displayDate(e.procedureDate)+'</td><td>'+escapeHTML(e.doctor||"—")+'</td><td><button class="row-btn" data-print-endo="'+escapeHTML(e.id)+'">Print report</button></td></tr>';
     }).join("") + '</tbody></table></div>';
-    $("[data-print-endo]",target).forEach(btn=>btn.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();printEndoscopy(btn.dataset.printEndo);}));
+
   }
   function printEndoscopy(id) {
     const e = db.endoscopies.find(x=>x.id===id);
