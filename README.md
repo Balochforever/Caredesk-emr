@@ -1,2 +1,31 @@
-# Caredesk-emr
-EMR system
+# CareDesk EMR — Stage 2 revised
+
+## Run
+Extract the ZIP and open `index.html` in a modern browser.
+
+## Stage 2 features
+- OPD patient registration with a **manually entered OPD receipt number**
+- Receipt number is required and must be unique (case-insensitive)
+- Patient profiles and separate OPD visit records
+- Existing-patient matching by normalized phone number, with confirmation
+- Local browser storage using `localStorage`
+- Search by exact receipt number
+- Patient list search by receipt, name or phone
+- Patient detail view and printable OPD receipt
+- Dashboard counts and today's paid OPD collection
+- Responsive sidebar keeps every navigation icon visible on narrow screens
+
+## Data model
+Each patient has a stable internal patient ID. Each OPD visit has its own unique visit ID and the OPD receipt number typed by the operator. A returning patient can have multiple OPD visits, each with a different receipt number.
+
+## Important safety limitation
+This is a local prototype, not production-ready clinical software. Records are stored in browser localStorage, which is not encrypted, is tied to that browser profile/device, and is not automatically backed up or synchronized. Do not enter real patient information. Before clinical use, implement authenticated access, encryption, secure server-side storage, backups, audit logging, and appropriate privacy/security review.
+
+## Test checklist
+1. Register a fictional patient and manually enter an OPD receipt number.
+2. Try saving without a receipt number; the form should reject it.
+3. Try reusing an existing receipt number; the app should reject the duplicate.
+4. Search using the manually entered receipt number.
+5. Open the patient record and print the receipt.
+6. Test the sidebar at a narrow/mobile width; all navigation icons should remain visible.
+7. Refresh the page and confirm fictional test records remain in the same browser.
