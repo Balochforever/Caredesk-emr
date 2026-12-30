@@ -94,3 +94,5 @@
 .endoscopy-report-paper .report-meta div{font-size:11px}
 .endoscopy-report-paper .report-meta small{display:block;color:#657587;font-size:9px;margin-bottom:3px}
 .endoscopy-report-paper .report-sign{text-align:right;margin-top:35px}
+
+.linked-record{margin-top:10px;padding:10px;border:1px solid #e5ebf1;border-radius:7px;background:#fbfcfe}.linked-record strong,.linked-record small{display:block}.linked-record strong{font-size:10px;color:#344457}.linked-record small{font-size:9px;color:#8795a4;margin-top:4px}.linked-record p{font-size:9px;line-height:1.5;color:#58697a;margin:7px 0}.linked-record p b{display:inline;color:#40556a}
