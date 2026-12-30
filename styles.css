@@ -82,3 +82,15 @@
   .nav-item span{font-size:20px}
   .nav-item:focus-visible{outline:2px solid #2675d8;outline-offset:2px}
 }
+
+/* Stage 3: Endoscopy */
+.patient-match{border:1px solid #cfe2f5;background:#f5faff;border-radius:8px;padding:12px;color:#365c7d;font-size:10px;line-height:1.6}
+.endoscopy-form-panel{margin-bottom:15px}
+.endoscopy-report-paper{font-family:Arial,sans-serif;color:#172536;padding:5mm}
+.endoscopy-report-paper h1{font-size:20px;margin:0}
+.endoscopy-report-paper h2{font-size:14px;border-bottom:1px solid #cfd8e1;padding-bottom:6px;margin:20px 0 8px}
+.endoscopy-report-paper p{font-size:11px;line-height:1.55;white-space:pre-wrap;margin:5px 0}
+.endoscopy-report-paper .report-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.endoscopy-report-paper .report-meta div{font-size:11px}
+.endoscopy-report-paper .report-meta small{display:block;color:#657587;font-size:9px;margin-bottom:3px}
+.endoscopy-report-paper .report-sign{text-align:right;margin-top:35px}
