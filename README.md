@@ -64,3 +64,19 @@ This is a local prototype, not production-ready clinical software. Records are s
 5. Open the linked patient record and confirm prescription history appears.
 6. Refresh the page and confirm the catalogue and prescriptions remain available.
 7. Remove a medicine from the catalogue and confirm previously saved prescriptions remain unchanged.
+
+## Stage 5 — Reports and printing
+- Reports & Printing includes OPD registrations, endoscopy register and prescription register.
+- Date range and text search filters apply across the three report lists.
+- Summary cards show matching OPD visit count, paid OPD collection, endoscopy count and prescription count.
+- Each report row uses the existing browser print workflows: OPD opens the patient record and uses Print receipt; endoscopy and prescriptions use their existing print layouts.
+- Printing opens the browser print dialog; users can print or select Save as PDF.
+
+### Stage 5 test checklist
+1. Add fictional OPD, endoscopy and prescription records.
+2. Open Reports & Printing and confirm all three report registers show the saved records.
+3. Filter by from/to dates and confirm records outside the range disappear.
+4. Search by receipt number or patient name and confirm matching records remain across modules.
+5. Confirm the paid OPD collection only sums visits marked Paid.
+6. Use each row's print action and confirm the same browser print dialog used by existing receipt printing opens.
+7. Clear filters and confirm all records return.
