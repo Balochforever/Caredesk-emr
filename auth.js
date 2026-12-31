@@ -42,9 +42,9 @@
       .select("id,full_name,email,role,is_active")
       .eq("auth_user_id", session.user.id)
       .maybeSingle();
-    if (staffError || !staff || !staff.is_active) {
+    if (staffError || !staff || !staff.is_active || staff.role !== "admin") {
       await client.auth.signOut();
-      return showLogin("This account is not authorised for CareDesk. Contact your administrator.");
+      return showLogin("Only an active administrator account can access CareDesk.");
     }
     window.CareDeskAuth.profile = staff;
     showApp(staff);
