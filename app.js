@@ -34,7 +34,9 @@
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"patients":[],"visits":[]}');
       if (!Array.isArray(parsed.patients) || !Array.isArray(parsed.visits)) throw new Error("Invalid data");
-      if (!Array.isArray(parsed.endoscopies)) parsed.endoscopies = [];\n      if (!Array.isArray(parsed.prescriptions)) parsed.prescriptions = [];\n      if (!Array.isArray(parsed.medicines)) parsed.medicines = [];
+      if (!Array.isArray(parsed.endoscopies)) parsed.endoscopies = [];
+      if (!Array.isArray(parsed.prescriptions)) parsed.prescriptions = [];
+      if (!Array.isArray(parsed.medicines)) parsed.medicines = [];
       return parsed;
     } catch (error) {
       console.error("Could not load CareDesk records:", error);
@@ -138,7 +140,16 @@
     if (!persist()) return;
     $("#opdForm").reset();
     $("#opdForm [name=fee]").value = "0";
-    $("#prescriptionForm").addEventListener("submit",e=>{e.preventDefault();savePrescription(e.currentTarget);});\n  $("#loadPrescriptionPatient").addEventListener("click",findPrescriptionVisit);\n  $("#prescriptionReceiptNo").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();findPrescriptionVisit();}});\n  $("#newPrescriptionBtn").addEventListener("click",()=>{$("#prescriptionForm").reset();$("#prescriptionItems").innerHTML="";renderPrescriptionItems();$("#prescriptionForm [name=date]").value=localDate();$("#prescriptionReceiptNo").focus();});\n  $("#addPrescriptionMedicine").addEventListener("click",addPrescriptionItem);\n  $("#prescriptionItems").addEventListener("click",e=>{if(e.target.closest(".rx-remove")){const rows=[...$("#prescriptionItems").querySelectorAll(".prescription-item")];if(rows.length>1)e.target.closest(".prescription-item").remove();else notify("At least one medicine row is required.");}});\n  $("#prescriptionSearch").addEventListener("input",renderPrescriptionTable);\n  $("#medicineForm").addEventListener("submit",e=>{e.preventDefault();saveMedicine(e.currentTarget);});\n  $("#medicineSearch").addEventListener("input",renderMedicineTable);\n  updateDashboard();
+    $("#prescriptionForm").addEventListener("submit",e=>{e.preventDefault();savePrescription(e.currentTarget);});
+  $("#loadPrescriptionPatient").addEventListener("click",findPrescriptionVisit);
+  $("#prescriptionReceiptNo").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();findPrescriptionVisit();}});
+  $("#newPrescriptionBtn").addEventListener("click",()=>{$("#prescriptionForm").reset();$("#prescriptionItems").innerHTML="";renderPrescriptionItems();$("#prescriptionForm [name=date]").value=localDate();$("#prescriptionReceiptNo").focus();});
+  $("#addPrescriptionMedicine").addEventListener("click",addPrescriptionItem);
+  $("#prescriptionItems").addEventListener("click",e=>{if(e.target.closest(".rx-remove")){const rows=[...$("#prescriptionItems").querySelectorAll(".prescription-item")];if(rows.length>1)e.target.closest(".prescription-item").remove();else notify("At least one medicine row is required.");}});
+  $("#prescriptionSearch").addEventListener("input",renderPrescriptionTable);
+  $("#medicineForm").addEventListener("submit",e=>{e.preventDefault();saveMedicine(e.currentTarget);});
+  $("#medicineSearch").addEventListener("input",renderMedicineTable);
+  updateDashboard();
     renderPatientList();
     notify(`Registration saved with receipt ${visit.receiptNo}`);
     openVisit(visit.id);
@@ -163,8 +174,8 @@
           <div class="full"><dt>Notes</dt><dd>${escapeHTML(visit.notes || "—")}</dd></div>
         </dl></section>
       </div>
-      <section class="panel linked-placeholder"><div class="panel-heading"><div><h3>Linked medical records</h3><p>Records connected to this OPD receipt number.</p></div></div><div class="linked-grid"><div><b>Endoscopy</b>${(db.endoscopies||[]).filter(e=>e.visitId===visit.id || (e.receiptNo||"").toLowerCase()===(visit.receiptNo||"").toLowerCase()).length ? (db.endoscopies||[]).filter(e=>e.visitId===visit.id || (e.receiptNo||"").toLowerCase()===(visit.receiptNo||"").toLowerCase()).sort((a,b)=>(b.procedureDate||"").localeCompare(a.procedureDate||"")).map(e=>'<div class="linked-record"><strong>'+escapeHTML(e.procedureType||"Endoscopy")+'</strong><small>'+displayDate(e.procedureDate)+' · '+escapeHTML(e.doctor||"Endoscopist not recorded")+'</small><p><b>Findings:</b> '+escapeHTML(e.findings||"—")+'</p>'+(e.impression?'<p><b>Impression:</b> '+escapeHTML(e.impression)+'</p>':'')+(e.recommendations?'<p><b>Recommendations:</b> '+escapeHTML(e.recommendations)+'</p>':'')+'<button type="button" class="row-btn" data-print-linked-endo="'+escapeHTML(e.id)+'">Print report</button></div>').join("") : '<span>No endoscopy records linked to this OPD visit yet.</span>'}</div><div><b>Prescriptions</b><span>No prescription records linked yet. Prescription management is planned for Stage 4.</span></div></div></section>`;
-    setView("detail","Patient Record");
+      <section class="panel linked-placeholder"><div class="panel-heading"><div><h3>Linked medical records</h3><p>Records connected to this OPD receipt number.</p></div></div><div class="linked-grid"><div><b>Endoscopy</b>${(db.endoscopies||[]).filter(e=>e.visitId===visit.id || (e.receiptNo||"").toLowerCase()===(visit.receiptNo||"").toLowerCase()).length ? (db.endoscopies||[]).filter(e=>e.visitId===visit.id || (e.receiptNo||"").toLowerCase()===(visit.receiptNo||"").toLowerCase()).sort((a,b)=>(b.procedureDate||"").localeCompare(a.procedureDate||"")).map(e=>'<div class="linked-record"><strong>'+escapeHTML(e.procedureType||"Endoscopy")+'</strong><small>'+displayDate(e.procedureDate)+' · '+escapeHTML(e.doctor||"Endoscopist not recorded")+'</small><p><b>Findings:</b> '+escapeHTML(e.findings||"—")+'</p>'+(e.impression?'<p><b>Impression:</b> '+escapeHTML(e.impression)+'</p>':'')+(e.recommendations?'<p><b>Recommendations:</b> '+escapeHTML(e.recommendations)+'</p>':'')+'<button type="button" class="row-btn" data-print-linked-endo="'+escapeHTML(e.id)+'">Print report</button></div>').join("") : '<span>No endoscopy records linked to this OPD visit yet.</span>'}</div><div><b>Prescriptions</b><div id="linkedPrescriptions"></div></div></div></section>`;
+    renderLinkedPrescriptions(visit);\n    setView("detail","Patient Record");
   }
   document.addEventListener("click",event=>{const button=event.target.closest("[data-print-endo],[data-print-linked-endo],[data-print-prescription],[data-delete-medicine]");if(!button)return;event.preventDefault();if(button.dataset.printEndo||button.dataset.printLinkedEndo)printEndoscopy(button.dataset.printEndo||button.dataset.printLinkedEndo);else if(button.dataset.printPrescription)printPrescription(button.dataset.printPrescription);else if(button.dataset.deleteMedicine)deleteMedicine(button.dataset.deleteMedicine);});
   function findByReceipt() {
@@ -262,6 +273,9 @@
   function renderMedicineTable(){const q=($("#medicineSearch")?.value||"").trim().toLowerCase();const rows=[...(db.medicines||[])].filter(m=>[m.name,m.strength,m.form,m.notes].some(v=>String(v||"").toLowerCase().includes(q)));$("#medicineTable").innerHTML=rows.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Medicine</th><th>Strength</th><th>Form</th><th>Notes</th><th></th></tr></thead><tbody>'+rows.map(m=>'<tr><td><b>'+escapeHTML(m.name)+'</b></td><td>'+escapeHTML(m.strength||"—")+'</td><td>'+escapeHTML(m.form||"—")+'</td><td>'+escapeHTML(m.notes||"—")+'</td><td><button class="row-btn" data-delete-medicine="'+escapeHTML(m.id)+'">Delete</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty-state"><b>No medicines in catalogue</b><p>Add medicine names to reuse them in prescriptions.</p></div>';}
   function deleteMedicine(id){if(!window.confirm("Remove this medicine from the catalogue? Existing prescriptions will remain unchanged."))return;db.medicines=db.medicines.filter(m=>m.id!==id);persist();renderMedicineTable();notify("Medicine removed from catalogue.");}
   function saveMedicine(form){const d=Object.fromEntries(new FormData(form).entries());const name=d.name.trim();if(!name)return notify("Enter a medicine name.");if(db.medicines.some(m=>m.name.toLowerCase()===name.toLowerCase()&&(m.strength||"").toLowerCase()===d.strength.trim().toLowerCase()))return notify("This medicine and strength already exist.");db.medicines.push({id:"MED-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),name,strength:d.strength.trim(),form:d.form,notes:d.notes.trim(),createdAt:new Date().toISOString()});if(!persist()){db.medicines.pop();return;}form.reset();renderMedicineTable();notify("Medicine added to catalogue.");}
+
+
+  function renderLinkedPrescriptions(visit){const target=$("#linkedPrescriptions");if(!target)return;const records=(db.prescriptions||[]).filter(r=>r.visitId===visit.id||String(r.receiptNo||"").trim().toLowerCase()===String(visit.receiptNo||"").trim().toLowerCase()).sort((a,b)=>(b.date||"").localeCompare(a.date||""));target.innerHTML=records.length?records.map(r=>'<div class="linked-record"><strong>Prescription · '+displayDate(r.date)+'</strong><small>'+escapeHTML(r.doctor||"Doctor not recorded")+' · '+r.items.length+' medicine(s)</small><p>'+r.items.map(i=>escapeHTML(i.name)+' — '+escapeHTML(i.dosage)+', '+escapeHTML(i.frequency)+', '+escapeHTML(i.duration)).join("<br>")+'</p><button type="button" class="row-btn" data-print-prescription="'+escapeHTML(r.id)+'">Print prescription</button></div>').join(""):'<span>No prescriptions linked to this OPD visit yet.</span>';}
 \n  $("#todayLabel").textContent = new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}).toUpperCase();
   $("#opdForm").addEventListener("submit", event => {event.preventDefault();registerVisit(event.currentTarget);});
   $("#endoscopyForm").addEventListener("submit",event=>{event.preventDefault();saveEndoscopy(event.currentTarget);});
