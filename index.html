@@ -12,7 +12,7 @@
     <nav>
       <a class="nav-item active" href="#dashboard" data-view="dashboard" aria-label="Dashboard" title="Dashboard"><span>▦</span> Dashboard</a>
       <a class="nav-item" href="#opd" data-view="opd" aria-label="OPD Patients" title="OPD Patients"><span>♙</span> OPD Patients</a>
-      <a class="nav-item" href="#endoscopy" data-view="later" aria-label="Endoscopy" title="Endoscopy"><span>⌕</span> Endoscopy</a>
+      <a class="nav-item" href="#endoscopy" data-view="endoscopy" aria-label="Endoscopy" title="Endoscopy"><span>⌕</span> Endoscopy</a>
       <a class="nav-item" href="#prescriptions" data-view="later" aria-label="Prescriptions" title="Prescriptions" ><span>▤</span> Prescriptions</a>
       <a class="nav-item" href="#medicines" data-view="later" aria-label="Medicines" title="Medicines"><span>✚</span> Medicines</a>
       <a class="nav-item" href="#reports" data-view="later" aria-label="Reports and Printing" title="Reports and Printing"><span>▧</span> Reports & Printing</a>
@@ -39,7 +39,7 @@
         </article>
         <article class="panel lookup-panel"><div class="panel-heading"><div><h3>Patient lookup</h3><p>Search a saved OPD visit</p></div><span class="lookup-badge">RECEIPT SEARCH</span></div>
           <label for="receiptSearch">OPD receipt number</label><div class="search-row"><input id="receiptSearch" placeholder="Enter OPD receipt number"><button id="searchBtn">Search</button></div>
-          <div class="lookup-note"><span>ⓘ</span><p>Enter an exact receipt number to open the patient profile and the corresponding OPD visit. Endoscopy and prescription records will be linked in later stages.</p></div>
+          <div class="lookup-note"><span>ⓘ</span><p>Enter an exact receipt number to open the patient profile and the corresponding OPD visit. Endoscopy records are linked by OPD receipt number. Prescription records will be added later.</p></div>
         </article>
       </section>
       <section class="panel recent"><div class="panel-heading"><div><h3>Recent OPD registrations</h3><p>Most recently created visits</p></div><button class="text-button" id="viewAll">View all patients →</button></div><div id="recentTable"></div></section>
@@ -71,13 +71,36 @@
       <section class="panel recent"><div class="panel-heading"><div><h3>Patient registrations</h3><p>Search and open saved OPD visits.</p></div><div class="table-search"><input id="tableSearch" placeholder="Search name, phone or receipt"></div></div><div id="patientsTable"></div></section>
     </section>
 
+
+    <section id="endoscopyView" class="view hidden">
+      <div class="section-intro"><div><h2>Endoscopy management</h2><p>Create procedure reports linked to an existing OPD receipt number.</p></div><button class="primary-btn" id="newEndoscopyBtn">＋ New endoscopy</button></div>
+      <section class="panel form-panel endoscopy-form-panel">
+        <div class="panel-heading"><div><h3>Endoscopy record</h3><p>Find the OPD visit first. Patient details will be loaded automatically.</p></div><span class="step-tag">STAGE 3</span></div>
+        <form id="endoscopyForm">
+          <div class="form-grid">
+            <label class="field full">OPD receipt number *<div class="search-row"><input name="receiptNo" id="endoReceiptNo" required maxlength="40" placeholder="Enter exact OPD receipt number"><button type="button" id="loadEndoPatient">Find OPD visit</button></div></label>
+            <div class="patient-match full hidden" id="endoPatientMatch"></div>
+            <label class="field">Procedure date *<input name="procedureDate" type="date" required></label>
+            <label class="field">Procedure type *<select name="procedureType" required><option value="">Select procedure</option><option>Upper GI Endoscopy (OGD)</option><option>Colonoscopy</option><option>Sigmoidoscopy</option><option>ERCP</option><option>Other</option></select></label>
+            <label class="field">Doctor / Endoscopist<input name="doctor" maxlength="100"></label>
+            <label class="field">Indication<textarea name="indication" rows="2" maxlength="1000"></textarea></label>
+            <label class="field full">Findings *<textarea name="findings" rows="4" required maxlength="5000"></textarea></label>
+            <label class="field full">Impression / Diagnosis<textarea name="impression" rows="3" maxlength="2000"></textarea></label>
+            <label class="field full">Recommendations<textarea name="recommendations" rows="3" maxlength="2000"></textarea></label>
+            <label class="field full">Additional notes<textarea name="notes" rows="2" maxlength="2000"></textarea></label>
+          </div>
+          <div class="form-actions"><button type="reset" class="secondary-btn">Clear form</button><button type="submit" class="primary-btn">Save endoscopy report</button></div>
+        </form>
+      </section>
+      <section class="panel recent"><div class="panel-heading"><div><h3>Endoscopy records</h3><p>Search by receipt, patient, procedure or date.</p></div><div class="table-search"><input id="endoscopySearch" placeholder="Search endoscopy records"></div></div><div id="endoscopyTable"></div></section>
+    </section>
     <section id="detailView" class="view hidden">
       <div class="section-intro"><div><h2>Patient record</h2><p>Patient profile and selected OPD visit.</p></div><div class="button-group"><button class="secondary-btn" id="backToOpd">← Back to OPD</button><button class="primary-btn" id="printCurrent">Print receipt</button></div></div>
       <div id="patientDetail"></div>
     </section>
 
     <section id="laterView" class="view hidden"><section class="panel coming-panel"><div class="coming-icon">⚙</div><h2>Coming in a later stage</h2><p>This module will be implemented after the OPD registration workflow is tested.</p></section></section>
-    <footer>CareDesk EMR <span>Stage 2 · OPD registration</span><span>Prototype — fictional data only</span></footer>
+    <footer>CareDesk EMR <span>Stage 3 · OPD + Endoscopy</span><span>Prototype — fictional data only</span></footer>
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

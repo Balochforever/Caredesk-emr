@@ -1,4 +1,4 @@
-# CareDesk EMR — Stage 2 revised
+# CareDesk EMR — Stage 3
 
 ## Run
 Extract the ZIP and open `index.html` in a modern browser.
@@ -29,3 +29,19 @@ This is a local prototype, not production-ready clinical software. Records are s
 5. Open the patient record and print the receipt.
 6. Test the sidebar at a narrow/mobile width; all navigation icons should remain visible.
 7. Refresh the page and confirm fictional test records remain in the same browser.
+
+## Stage 3 — Endoscopy management
+- Endoscopy reports are linked to an existing OPD visit using its receipt number.
+- Patient details are loaded from the linked OPD visit before saving.
+- Multiple endoscopy reports can be saved for one OPD visit.
+- Captures procedure date, type, endoscopist, indication, findings, impression, recommendations and notes.
+- Search by receipt number, patient name, procedure, date, endoscopist or impression.
+- Print an endoscopy report from the endoscopy records list.
+
+### Stage 3 test checklist
+1. Create a fictional OPD visit with a receipt number.
+2. Open Endoscopy and load that receipt number.
+3. Save a report with procedure date, type and findings.
+4. Save another report for the same receipt number.
+5. Search for the records and print each report.
+6. Refresh the page and confirm saved reports remain available.
