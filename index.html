@@ -5,7 +5,15 @@
 <title>CareDesk EMR — OPD Management</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="app-shell">
+<section id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-brand"><div class="brand-mark">+</div><div><strong>CareDesk</strong><small>CLINIC EMR</small></div></div>
+    <h1>Welcome back</h1><p>Sign in with your clinic staff account to access CareDesk.</p>
+    <form id="loginForm"><label class="field">Email address<input id="loginEmail" type="email" autocomplete="username" required></label><label class="field">Password<input id="loginPassword" type="password" autocomplete="current-password" required></label><button id="loginButton" class="primary-btn" type="submit">Sign in</button></form>
+    <div id="authMessage" class="auth-message" role="status"></div><div class="auth-foot">Staff access only · Contact your administrator for an account</div>
+  </div>
+</section>
+<div class="app-shell hidden">
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark">+</div><div><strong>CareDesk</strong><small>CLINIC EMR</small></div></div>
     <div class="nav-label">WORKSPACE</div>
@@ -20,7 +28,7 @@
     <div class="sidebar-bottom"><div class="secure-dot"></div><div><b>Local workspace</b><small>Single-user prototype</small></div></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div><div class="eyebrow" id="todayLabel"></div><h1 id="pageTitle">Dashboard</h1></div><div class="top-actions"><span class="status"><i></i> Local data storage</span><div class="avatar">AD</div></div></header>
+    <header class="topbar"><div><div class="eyebrow" id="todayLabel"></div><h1 id="pageTitle">Dashboard</h1></div><div class="top-actions"><span class="status" id="authStatus">SECURE STAFF SESSION</span><div class="auth-user"><small id="authUserName"></small><button id="signOutButton" type="button">Sign out</button></div></div></header>
 
     <section id="dashboardView" class="view">
       <section class="welcome"><div><div class="eyebrow light">CLINIC OVERVIEW</div><h2>Good day.</h2><p>Manage OPD registrations and find patient visits by receipt number.</p></div><div class="welcome-icon">✚</div></section>
@@ -159,5 +167,8 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="printArea" class="print-area"></div>
+<script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
 <script src="app.js"></script>
 </body></html>
