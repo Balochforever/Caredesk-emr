@@ -13,8 +13,8 @@
       <a class="nav-item active" href="#dashboard" data-view="dashboard" aria-label="Dashboard" title="Dashboard"><span>▦</span> Dashboard</a>
       <a class="nav-item" href="#opd" data-view="opd" aria-label="OPD Patients" title="OPD Patients"><span>♙</span> OPD Patients</a>
       <a class="nav-item" href="#endoscopy" data-view="endoscopy" aria-label="Endoscopy" title="Endoscopy"><span>⌕</span> Endoscopy</a>
-      <a class="nav-item" href="#prescriptions" data-view="later" aria-label="Prescriptions" title="Prescriptions" ><span>▤</span> Prescriptions</a>
-      <a class="nav-item" href="#medicines" data-view="later" aria-label="Medicines" title="Medicines"><span>✚</span> Medicines</a>
+      <a class="nav-item" href="#prescriptions" data-view="prescriptions" aria-label="Prescriptions" title="Prescriptions" ><span>▤</span> Prescriptions</a>
+      <a class="nav-item" href="#medicines" data-view="medicines" aria-label="Medicines" title="Medicines"><span>✚</span> Medicines</a>
       <a class="nav-item" href="#reports" data-view="later" aria-label="Reports and Printing" title="Reports and Printing"><span>▧</span> Reports & Printing</a>
     </nav>
     <div class="sidebar-bottom"><div class="secure-dot"></div><div><b>Local workspace</b><small>Single-user prototype</small></div></div>
@@ -39,7 +39,7 @@
         </article>
         <article class="panel lookup-panel"><div class="panel-heading"><div><h3>Patient lookup</h3><p>Search a saved OPD visit</p></div><span class="lookup-badge">RECEIPT SEARCH</span></div>
           <label for="receiptSearch">OPD receipt number</label><div class="search-row"><input id="receiptSearch" placeholder="Enter OPD receipt number"><button id="searchBtn">Search</button></div>
-          <div class="lookup-note"><span>ⓘ</span><p>Enter an exact receipt number to open the patient profile and the corresponding OPD visit. Endoscopy records are linked by OPD receipt number. Prescription records will be added later.</p></div>
+          <div class="lookup-note"><span>ⓘ</span><p>Enter an exact receipt number to open the patient profile and the corresponding OPD visit. Endoscopy records are linked by OPD receipt number. Prescription history is shown below.</p></div>
         </article>
       </section>
       <section class="panel recent"><div class="panel-heading"><div><h3>Recent OPD registrations</h3><p>Most recently created visits</p></div><button class="text-button" id="viewAll">View all patients →</button></div><div id="recentTable"></div></section>
@@ -99,8 +99,42 @@
       <div id="patientDetail"></div>
     </section>
 
-    <section id="laterView" class="view hidden"><section class="panel coming-panel"><div class="coming-icon">⚙</div><h2>Coming in a later stage</h2><p>This module will be implemented after the OPD registration workflow is tested.</p></section></section>
-    <footer>CareDesk EMR <span>Stage 3 · OPD + Endoscopy</span><span>Prototype — fictional data only</span></footer>
+    
+    <section id="prescriptionsView" class="view hidden">
+      <div class="section-intro"><div><h2>Prescription management</h2><p>Create and print prescriptions linked to an existing OPD receipt number.</p></div><button class="primary-btn" id="newPrescriptionBtn">＋ New prescription</button></div>
+      <section class="panel form-panel">
+        <div class="panel-heading"><div><h3>New prescription</h3><p>Load the OPD visit before adding medicines.</p></div><span class="step-tag">STAGE 4</span></div>
+        <form id="prescriptionForm">
+          <div class="form-grid">
+            <label class="field full">OPD receipt number *<div class="search-row"><input id="prescriptionReceiptNo" name="receiptNo" required maxlength="40" placeholder="Enter exact OPD receipt number"><button type="button" id="loadPrescriptionPatient">Find OPD visit</button></div></label>
+            <div class="patient-match full hidden" id="prescriptionPatientMatch"></div>
+            <label class="field">Prescription date *<input name="date" type="date" required></label>
+            <label class="field">Doctor / Consultant<input name="doctor" maxlength="100" placeholder="Doctor's name"></label>
+            <label class="field full">Diagnosis / Clinical notes<textarea name="diagnosis" rows="2" maxlength="2000"></textarea></label>
+          </div>
+          <div class="panel-heading" style="margin-top:20px"><div><h3>Medicines</h3><p>Add one or more medicine instructions.</p></div><button type="button" class="secondary-btn" id="addPrescriptionMedicine">＋ Add medicine</button></div>
+          <div id="prescriptionItems"></div>
+          <label class="field" style="margin-top:14px">Advice / Follow-up<textarea name="advice" rows="3" maxlength="2000" placeholder="General advice and follow-up instructions"></textarea></label>
+          <div class="form-actions"><button type="reset" class="secondary-btn">Clear form</button><button type="submit" class="primary-btn">Save prescription</button></div>
+        </form>
+      </section>
+      <section class="panel recent"><div class="panel-heading"><div><h3>Prescription records</h3><p>Search by receipt number, patient, medicine or date.</p></div><div class="table-search"><input id="prescriptionSearch" placeholder="Search prescriptions"></div></div><div id="prescriptionTable"></div></section>
+    </section>
+    <section id="medicinesView" class="view hidden">
+      <div class="section-intro"><div><h2>Medicine catalogue</h2><p>Maintain reusable medicine names and strengths for prescriptions.</p></div></div>
+      <section class="panel form-panel">
+        <div class="panel-heading"><div><h3>Add medicine</h3><p>Medicine catalogue entries can be selected while writing a prescription.</p></div><span class="step-tag">STAGE 4</span></div>
+        <form id="medicineForm"><div class="form-grid">
+          <label class="field">Medicine name *<input name="name" required maxlength="120" placeholder="e.g. Paracetamol"></label>
+          <label class="field">Strength<input name="strength" maxlength="60" placeholder="e.g. 500 mg"></label>
+          <label class="field">Dosage form<select name="form"><option value="">Select form</option><option>Tablet</option><option>Capsule</option><option>Syrup</option><option>Injection</option><option>Drops</option><option>Cream / Ointment</option><option>Other</option></select></label>
+          <label class="field">Notes<input name="notes" maxlength="250" placeholder="Optional notes"></label>
+        </div><div class="form-actions"><button type="reset" class="secondary-btn">Clear</button><button type="submit" class="primary-btn">Add to catalogue</button></div></form>
+      </section>
+      <section class="panel recent"><div class="panel-heading"><div><h3>Saved medicines</h3><p>Search or remove catalogue entries.</p></div><div class="table-search"><input id="medicineSearch" placeholder="Search medicine catalogue"></div></div><div id="medicineTable"></div></section>
+    </section>
+    <section id="laterView" class="view hidden"><section class="panel coming-panel"><div class="coming-icon">⚙</div><h2>Coming in a later stage</h2><p>Reports and printing tools will be expanded in a later stage.</p></section></section>
+    <footer>CareDesk EMR <span>Stage 4 · OPD + Endoscopy + Prescriptions</span><span>Prototype — fictional data only</span></footer>
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
