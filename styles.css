@@ -99,7 +99,7 @@
 
 /* Stage 4: prescriptions and medicine catalogue */
 .prescription-item{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1.2fr auto;gap:8px;align-items:end;border:1px solid #e6edf3;border-radius:8px;padding:10px;margin-top:10px}
-.prescription-item .field{min-width:0}.prescription-item .row-btn{height:35px}
+.prescription-item .field{min-width:0}.prescription-item select.rx-name{width:100%;min-width:0}.prescription-item .row-btn{height:35px}
 .prescription-paper{font-family:Arial,sans-serif;color:#172536;padding:5mm}.prescription-paper h1{font-size:20px;margin:0}.prescription-paper h2{font-size:15px}.prescription-paper h3{font-size:12px;margin:18px 0 7px}.prescription-paper p{font-size:10px;white-space:pre-wrap}.prescription-paper table{width:100%;border-collapse:collapse;margin-top:8px}.prescription-paper th,.prescription-paper td{border:1px solid #cfd8e1;padding:7px;text-align:left;font-size:9px;vertical-align:top}.prescription-paper th{background:#f1f4f7}
 @media(max-width:900px){.prescription-item{grid-template-columns:1fr 1fr 1fr}.prescription-item .rx-remove{grid-column:1/-1;justify-self:end}}
 @media(max-width:600px){.prescription-item{grid-template-columns:1fr 1fr}.prescription-item .rx-remove{grid-column:1/-1}}
