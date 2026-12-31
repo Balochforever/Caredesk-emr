@@ -39,13 +39,14 @@
     if (error || !session) return showLogin();
     const { data: staff, error: staffError } = await client
       .from("staff_users")
-      .select("full_name,email,role,is_active")
+      .select("id,full_name,email,role,is_active")
       .eq("auth_user_id", session.user.id)
       .maybeSingle();
     if (staffError || !staff || !staff.is_active) {
       await client.auth.signOut();
       return showLogin("This account is not authorised for CareDesk. Contact your administrator.");
     }
+    window.CareDeskAuth.profile = staff;
     showApp(staff);
   }
   form.addEventListener("submit", async event => {
@@ -71,5 +72,6 @@
     if (!session) showLogin();
   });
   checkAccess();
-  window.CareDeskAuth = { client };
+  window.CareDeskAuth = window.CareDeskAuth || {};
+  window.CareDeskAuth.client = client;
 })();
