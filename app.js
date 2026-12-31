@@ -175,7 +175,8 @@
         </dl></section>
       </div>
       <section class="panel linked-placeholder"><div class="panel-heading"><div><h3>Linked medical records</h3><p>Records connected to this OPD receipt number.</p></div></div><div class="linked-grid"><div><b>Endoscopy</b>${(db.endoscopies||[]).filter(e=>e.visitId===visit.id || (e.receiptNo||"").toLowerCase()===(visit.receiptNo||"").toLowerCase()).length ? (db.endoscopies||[]).filter(e=>e.visitId===visit.id || (e.receiptNo||"").toLowerCase()===(visit.receiptNo||"").toLowerCase()).sort((a,b)=>(b.procedureDate||"").localeCompare(a.procedureDate||"")).map(e=>'<div class="linked-record"><strong>'+escapeHTML(e.procedureType||"Endoscopy")+'</strong><small>'+displayDate(e.procedureDate)+' · '+escapeHTML(e.doctor||"Endoscopist not recorded")+'</small><p><b>Findings:</b> '+escapeHTML(e.findings||"—")+'</p>'+(e.impression?'<p><b>Impression:</b> '+escapeHTML(e.impression)+'</p>':'')+(e.recommendations?'<p><b>Recommendations:</b> '+escapeHTML(e.recommendations)+'</p>':'')+'<button type="button" class="row-btn" data-print-linked-endo="'+escapeHTML(e.id)+'">Print report</button></div>').join("") : '<span>No endoscopy records linked to this OPD visit yet.</span>'}</div><div><b>Prescriptions</b><div id="linkedPrescriptions"></div></div></div></section>`;
-    renderLinkedPrescriptions(visit);\n    setView("detail","Patient Record");
+    renderLinkedPrescriptions(visit);
+    setView("detail","Patient Record");
   }
   document.addEventListener("click",event=>{const button=event.target.closest("[data-print-endo],[data-print-linked-endo],[data-print-prescription],[data-delete-medicine]");if(!button)return;event.preventDefault();if(button.dataset.printEndo||button.dataset.printLinkedEndo)printEndoscopy(button.dataset.printEndo||button.dataset.printLinkedEndo);else if(button.dataset.printPrescription)printPrescription(button.dataset.printPrescription);else if(button.dataset.deleteMedicine)deleteMedicine(button.dataset.deleteMedicine);});
   function findByReceipt() {
@@ -276,7 +277,8 @@
 
 
   function renderLinkedPrescriptions(visit){const target=$("#linkedPrescriptions");if(!target)return;const records=(db.prescriptions||[]).filter(r=>r.visitId===visit.id||String(r.receiptNo||"").trim().toLowerCase()===String(visit.receiptNo||"").trim().toLowerCase()).sort((a,b)=>(b.date||"").localeCompare(a.date||""));target.innerHTML=records.length?records.map(r=>'<div class="linked-record"><strong>Prescription · '+displayDate(r.date)+'</strong><small>'+escapeHTML(r.doctor||"Doctor not recorded")+' · '+r.items.length+' medicine(s)</small><p>'+r.items.map(i=>escapeHTML(i.name)+' — '+escapeHTML(i.dosage)+', '+escapeHTML(i.frequency)+', '+escapeHTML(i.duration)).join("<br>")+'</p><button type="button" class="row-btn" data-print-prescription="'+escapeHTML(r.id)+'">Print prescription</button></div>').join(""):'<span>No prescriptions linked to this OPD visit yet.</span>';}
-\n  $("#todayLabel").textContent = new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}).toUpperCase();
+
+  $("#todayLabel").textContent = new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"}).toUpperCase();
   $("#opdForm").addEventListener("submit", event => {event.preventDefault();registerVisit(event.currentTarget);});
   $("#endoscopyForm").addEventListener("submit",event=>{event.preventDefault();saveEndoscopy(event.currentTarget);});
   $("#loadEndoPatient").addEventListener("click",findEndoscopyVisit);
@@ -298,7 +300,19 @@
     if(view==="dashboard"){setView("dashboard","Dashboard");updateDashboard();}
     else if(view==="opd")showOpd();
     else if(view==="endoscopy") showEndoscopy();
+    else if(view==="prescriptions")showPrescriptions();
+    else if(view==="medicines")showMedicines();
     else setView("later",link.textContent.trim());
   }));
+  $("#prescriptionForm").addEventListener("submit",e=>{e.preventDefault();savePrescription(e.currentTarget);});
+  $("#loadPrescriptionPatient").addEventListener("click",findPrescriptionVisit);
+  $("#prescriptionReceiptNo").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();findPrescriptionVisit();}});
+  $("#newPrescriptionBtn").addEventListener("click",()=>{$("#prescriptionForm").reset();$("#prescriptionItems").innerHTML="";renderPrescriptionItems();$("#prescriptionForm [name=date]").value=localDate();$("#prescriptionReceiptNo").focus();});
+  $("#addPrescriptionMedicine").addEventListener("click",addPrescriptionItem);
+  $("#prescriptionItems").addEventListener("click",e=>{if(e.target.closest(".rx-remove")){const rows=[...$("#prescriptionItems").querySelectorAll(".prescription-item")];if(rows.length>1)e.target.closest(".prescription-item").remove();else notify("At least one medicine row is required.");}});
+  $("#prescriptionSearch").addEventListener("input",renderPrescriptionTable);
+  $("#medicineForm").addEventListener("submit",e=>{e.preventDefault();saveMedicine(e.currentTarget);});
+  $("#medicineSearch").addEventListener("input",renderMedicineTable);
+  renderPrescriptionItems();
   updateDashboard();
 })();
