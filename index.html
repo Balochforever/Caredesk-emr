@@ -15,7 +15,7 @@
       <a class="nav-item" href="#endoscopy" data-view="endoscopy" aria-label="Endoscopy" title="Endoscopy"><span>⌕</span> Endoscopy</a>
       <a class="nav-item" href="#prescriptions" data-view="prescriptions" aria-label="Prescriptions" title="Prescriptions" ><span>▤</span> Prescriptions</a>
       <a class="nav-item" href="#medicines" data-view="medicines" aria-label="Medicines" title="Medicines"><span>✚</span> Medicines</a>
-      <a class="nav-item" href="#reports" data-view="later" aria-label="Reports and Printing" title="Reports and Printing"><span>▧</span> Reports & Printing</a>
+      <a class="nav-item" href="#reports" data-view="reports" aria-label="Reports and Printing" title="Reports and Printing"><span>▧</span> Reports & Printing</a>
     </nav>
     <div class="sidebar-bottom"><div class="secure-dot"></div><div><b>Local workspace</b><small>Single-user prototype</small></div></div>
   </aside>
@@ -133,8 +133,28 @@
       </section>
       <section class="panel recent"><div class="panel-heading"><div><h3>Saved medicines</h3><p>Search or remove catalogue entries.</p></div><div class="table-search"><input id="medicineSearch" placeholder="Search medicine catalogue"></div></div><div id="medicineTable"></div></section>
     </section>
-    <section id="laterView" class="view hidden"><section class="panel coming-panel"><div class="coming-icon">⚙</div><h2>Coming in a later stage</h2><p>Reports and printing tools will be expanded in a later stage.</p></section></section>
-    <footer>CareDesk EMR <span>Stage 4 · OPD + Endoscopy + Prescriptions</span><span>Prototype — fictional data only</span></footer>
+    <section id="reportsView" class="view hidden">
+      <div class="section-intro"><div><h2>Reports & Printing</h2><p>Review saved clinic records and print reports using the same browser print window as receipts.</p></div></div>
+      <section class="panel report-filter-panel">
+        <div class="panel-heading"><div><h3>Report filters</h3><p>Apply a date range and optional patient, receipt or doctor search to all report lists.</p></div><span class="step-tag">STAGE 5</span></div>
+        <div class="report-filters">
+          <label class="field">From date<input id="reportFrom" type="date"></label>
+          <label class="field">To date<input id="reportTo" type="date"></label>
+          <label class="field report-query-field">Search<input id="reportQuery" placeholder="Patient, receipt number, doctor or procedure"></label>
+          <div class="report-filter-actions"><button type="button" class="secondary-btn" id="clearReportFilters">Clear filters</button></div>
+        </div>
+      </section>
+      <section class="stats report-stats">
+        <article class="stat-card"><div class="stat-top"><span>OPD visits</span><span class="stat-icon blue">♙</span></div><strong id="reportOpdCount">0</strong><small>Matching registrations</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Paid OPD collection</span><span class="stat-icon green">₨</span></div><strong id="reportOpdRevenue">₨0</strong><small>Paid visits in range</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Endoscopy reports</span><span class="stat-icon violet">⌕</span></div><strong id="reportEndoCount">0</strong><small>Matching procedures</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Prescriptions</span><span class="stat-icon amber">▤</span></div><strong id="reportRxCount">0</strong><small>Matching prescriptions</small></article>
+      </section>
+      <section class="panel recent report-section"><div class="panel-heading"><div><h3>OPD registration report</h3><p>Patient, receipt, date, fee and payment status.</p></div></div><div id="reportOpdTable"></div></section>
+      <section class="panel recent report-section"><div class="panel-heading"><div><h3>Endoscopy report register</h3><p>Saved procedures linked to OPD receipt numbers.</p></div></div><div id="reportEndoscopyTable"></div></section>
+      <section class="panel recent report-section"><div class="panel-heading"><div><h3>Prescription register</h3><p>Saved prescriptions and medicine counts.</p></div></div><div id="reportPrescriptionTable"></div></section>
+    </section>
+    <footer>CareDesk EMR <span>Stage 5 · OPD + Endoscopy + Prescriptions + Reports</span><span>Prototype — fictional data only</span></footer>
   </main>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
