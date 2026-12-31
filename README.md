@@ -45,3 +45,22 @@ This is a local prototype, not production-ready clinical software. Records are s
 4. Save another report for the same receipt number.
 5. Search for the records and print each report.
 6. Refresh the page and confirm saved reports remain available.
+
+
+## Stage 4 — Prescriptions and medicine catalogue
+- Create prescriptions for an existing OPD visit using the exact receipt number.
+- Load patient details before saving; each prescription stores patient ID, visit ID and receipt number.
+- Add multiple medicine rows with dosage, frequency, duration and instructions.
+- Save diagnosis/clinical notes, doctor, prescription date and advice/follow-up.
+- Search and print saved prescriptions.
+- Maintain a reusable medicine catalogue with name, strength, dosage form and notes; remove entries without changing existing prescriptions.
+- Patient records display linked prescription history and allow printing.
+
+### Stage 4 test checklist
+1. Add fictional medicines to the catalogue and confirm duplicate name/strength entries are rejected.
+2. Create a prescription using an existing OPD receipt number and add multiple medicine rows.
+3. Try saving without loading a valid OPD visit; it should not save.
+4. Search the prescription by receipt, patient or medicine and print it.
+5. Open the linked patient record and confirm prescription history appears.
+6. Refresh the page and confirm the catalogue and prescriptions remain available.
+7. Remove a medicine from the catalogue and confirm previously saved prescriptions remain unchanged.
