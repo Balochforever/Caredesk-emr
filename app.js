@@ -91,58 +91,80 @@
     });
     renderVisitTable($("#patientsTable"), visits);
   }
-  function showOpd() {
+  async function loadRemoteOpd() {
+    const client = window.CareDeskAuth?.client;
+    if (!client) throw new Error("Secure database connection is not ready.");
+    const [patientsResult, visitsResult] = await Promise.all([
+      client.from("patients").select("*").order("created_at", {ascending:false}),
+      client.from("opd_visits").select("*").order("created_at", {ascending:false})
+    ]);
+    if (patientsResult.error) throw patientsResult.error;
+    if (visitsResult.error) throw visitsResult.error;
+    db.patients = (patientsResult.data || []).map(p => ({
+      id:p.id, name:p.full_name, age:p.age_years == null ? "" : String(p.age_years),
+      gender:p.gender || "", phone:p.phone || "", address:p.address || "", createdAt:p.created_at || ""
+    }));
+    db.visits = (visitsResult.data || []).map(v => ({
+      id:v.id, patientId:v.patient_id, receiptNo:v.receipt_no, date:v.visit_date,
+      doctor:v.doctor_name || "", fee:Number(v.fee || 0), payment:v.payment_status,
+      notes:v.notes || "", createdAt:v.created_at || ""
+    }));
+    updateDashboard();
+  }
+  async function showOpd() {
     setView("opd","OPD Patients");
-    renderPatientList();
+    try { await loadRemoteOpd(); renderPatientList(); }
+    catch (error) { console.error(error); notify("Could not load OPD records from the secure database."); }
     $("#opdForm").reset();
     $("#opdForm [name=fee]").value = "0";
   }
-  function registerVisit(form) {
+  async function registerVisit(form) {
     const data = Object.fromEntries(new FormData(form).entries());
     const name = data.name.trim();
     if (!name) return notify("Enter the patient's name.");
     const receiptNo = data.receiptNo.trim();
     if (!receiptNo) return notify("Enter the OPD receipt number.");
-    const duplicateReceipt = db.visits.some(v => String(v.receiptNo).trim().toLowerCase() === receiptNo.toLowerCase());
-    if (duplicateReceipt) return notify("This OPD receipt number already exists. Enter a different receipt number.");
-    const phone = data.phone.trim();
-    let patient = phone ? db.patients.find(p => p.phone && p.phone.replace(/\D/g,"") === phone.replace(/\D/g,"")) : null;
-    if (patient) {
-      const confirmExisting = window.confirm(`A patient with this phone number already exists: ${patient.name}. Add a new OPD visit to this patient profile?`);
-      if (!confirmExisting) return;
-    } else {
-      patient = {
-        id: `PAT-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
-        name, age: data.age, gender: data.gender, phone, address: data.address.trim(),
-        createdAt: new Date().toISOString()
+    const button = form.querySelector('[type="submit"]');
+    if (button) button.disabled = true;
+    try {
+      await loadRemoteOpd();
+      if (db.visits.some(v => String(v.receiptNo).trim().toLowerCase() === receiptNo.toLowerCase()))
+        return notify("This OPD receipt number already exists. Enter a different receipt number.");
+      const phone = data.phone.trim();
+      let patient = phone ? db.patients.find(p => p.phone && p.phone.replace(/\D/g,"") === phone.replace(/\D/g,"")) : null;
+      if (patient && !window.confirm(`A patient with this phone number already exists: ${patient.name}. Add a new OPD visit to this patient profile?`)) return;
+      const client = window.CareDeskAuth.client;
+      const patientPayload = {
+        full_name:name, phone:phone || null, age_years:data.age === "" ? null : Number(data.age),
+        gender:data.gender || null, address:data.address.trim() || null
       };
-      db.patients.push(patient);
-    }
-    // Keep the profile's latest non-empty demographic details current.
-    patient.name = name;
-    if (data.age !== "") patient.age = data.age;
-    if (data.gender) patient.gender = data.gender;
-    if (phone) patient.phone = phone;
-    if (data.address.trim()) patient.address = data.address.trim();
-
-    const visit = {
-      id: `VIS-${Date.now()}-${Math.random().toString(36).slice(2,7)}`,
-      patientId: patient.id,
-      receiptNo,
-      date: localDate(),
-      doctor: data.doctor.trim(),
-      fee: Number(data.fee || 0),
-      payment: data.payment,
-      notes: data.notes.trim(),
-      createdAt: new Date().toISOString()
-    };
-    db.visits.push(visit);
-    if (!persist()) return;
-    $("#opdForm").reset();
-    $("#opdForm [name=fee]").value = "0";
-    renderPatientList();
-    notify(`Registration saved with receipt ${visit.receiptNo}`);
-    openVisit(visit.id);
+      let patientId;
+      if (patient) {
+        const result = await client.from("patients").update(patientPayload).eq("id",patient.id).select("id").single();
+        if (result.error) throw result.error;
+        patientId = result.data.id;
+      } else {
+        const result = await client.from("patients").insert(patientPayload).select("id").single();
+        if (result.error) throw result.error;
+        patientId = result.data.id;
+      }
+      const visitResult = await client.from("opd_visits").insert({
+        patient_id:patientId, receipt_no:receiptNo, visit_date:localDate(),
+        doctor_name:data.doctor.trim() || null, fee:Number(data.fee || 0),
+        payment_status:data.payment, notes:data.notes.trim() || null,
+        created_by:window.CareDeskAuth.profile?.id || null
+      }).select("id").single();
+      if (visitResult.error) throw visitResult.error;
+      await loadRemoteOpd();
+      $("#opdForm").reset();
+      $("#opdForm [name=fee]").value = "0";
+      renderPatientList();
+      notify(`Registration saved with receipt ${receiptNo}`);
+      openVisit(visitResult.data.id);
+    } catch (error) {
+      console.error("OPD database save failed:",error);
+      notify(error.code === "23505" ? "That receipt number is already in use." : "Could not save OPD registration. Check the connection and try again.");
+    } finally { if (button) button.disabled = false; }
   }
 
   function dateInRange(value,from,to){if(from&&(!value||value<from))return false;if(to&&(!value||value>to))return false;return true;}
@@ -188,12 +210,15 @@
     setView("detail","Patient Record");
   }
   document.addEventListener("click",event=>{const button=event.target.closest("[data-print-endo],[data-print-linked-endo],[data-print-prescription],[data-delete-medicine]");if(!button)return;event.preventDefault();if(button.dataset.printEndo||button.dataset.printLinkedEndo)printEndoscopy(button.dataset.printEndo||button.dataset.printLinkedEndo);else if(button.dataset.printPrescription)printPrescription(button.dataset.printPrescription);else if(button.dataset.deleteMedicine)deleteMedicine(button.dataset.deleteMedicine);});
-  function findByReceipt() {
+  async function findByReceipt() {
     const value = $("#receiptSearch").value.trim().toUpperCase();
     if (!value) return notify("Enter an OPD receipt number first.");
-    const visit = db.visits.find(v=>v.receiptNo.toUpperCase()===value);
-    if (!visit) return notify(`No OPD record found for ${value}.`);
-    openVisit(visit.id);
+    try {
+      await loadRemoteOpd();
+      const visit = db.visits.find(v=>v.receiptNo.toUpperCase()===value);
+      if (!visit) return notify(`No OPD record found for ${value}.`);
+      openVisit(visit.id);
+    } catch (error) { console.error(error); notify("Could not search the secure database."); }
   }
   function printReceipt() {
     const visit = db.visits.find(v=>v.id===currentVisitId);
@@ -323,5 +348,8 @@
   $("#medicineForm").addEventListener("submit",e=>{e.preventDefault();saveMedicine(e.currentTarget);});
   $("#medicineSearch").addEventListener("input",renderMedicineTable);
   renderPrescriptionItems();
-  updateDashboard();
+  window.addEventListener("caredesk:ready", async () => {
+    try { await loadRemoteOpd(); }
+    catch (error) { console.error("Initial OPD sync failed:",error); notify("Could not load OPD records from the secure database."); }
+  });
 })();
