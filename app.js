@@ -111,6 +111,18 @@
     }));
     updateDashboard();
   }
+  async function loadRemoteEndoscopy() {
+    const client = window.CareDeskAuth?.client;
+    if (!client) throw new Error("Secure database connection is not ready.");
+    const result = await client.from("endoscopy_records").select("*").order("created_at", {ascending:false});
+    if (result.error) throw result.error;
+    db.endoscopies = (result.data || []).map(record => {
+      const visit = db.visits.find(v => v.id === record.visit_id);
+      return {id:record.id,visitId:record.visit_id,patientId:visit?.patientId || "",receiptNo:visit?.receiptNo || "",procedureDate:record.procedure_date,procedureType:record.procedure_type,doctor:record.endoscopist || "",indication:record.indication || "",findings:record.findings || "",impression:record.impression || "",recommendations:record.recommendations || "",notes:record.notes || "",createdAt:record.created_at || ""};
+    });
+    return db.endoscopies;
+  }
+
   async function showOpd() {
     setView("opd","OPD Patients");
     try { await loadRemoteOpd(); renderPatientList(); }
@@ -169,7 +181,7 @@
 
   function dateInRange(value,from,to){if(from&&(!value||value<from))return false;if(to&&(!value||value>to))return false;return true;}
   function reportMatches(values,q){return !q||values.some(v=>String(v||"").toLowerCase().includes(q));}
-  function showReports(){setView("reports","Reports & Printing");renderReports();}
+  async function showReports(){setView("reports","Reports & Printing");try{await loadRemoteOpd();await loadRemoteEndoscopy();}catch(error){console.error("Reports sync failed:",error);notify("Could not load reports from the secure database.");}renderReports();}
   function renderReports(){
     const from=$("#reportFrom").value,to=$("#reportTo").value,q=$("#reportQuery").value.trim().toLowerCase();
     if(from&&to&&from>to){notify("From date cannot be later than To date.");return;}
@@ -185,7 +197,8 @@
     $$("[data-report-rx]").forEach(b=>b.addEventListener("click",()=>printPrescription(b.dataset.reportRx)));
   }
 
-  function openVisit(visitId) {
+  async function openVisit(visitId) {
+    try { await loadRemoteEndoscopy(); } catch (error) { console.error("Endoscopy history sync failed:",error); notify("Could not load linked endoscopy records."); }
     const visit = db.visits.find(v=>v.id===visitId);
     if (!visit) return notify("That OPD visit could not be found.");
     currentVisitId = visitId;
@@ -215,6 +228,7 @@
     if (!value) return notify("Enter an OPD receipt number first.");
     try {
       await loadRemoteOpd();
+      await loadRemoteEndoscopy();
       const visit = db.visits.find(v=>v.receiptNo.toUpperCase()===value);
       if (!visit) return notify(`No OPD record found for ${value}.`);
       openVisit(visit.id);
@@ -235,10 +249,11 @@
     window.print();
   }
 
-  function showEndoscopy() {
+  async function showEndoscopy() {
     setView("endoscopy","Endoscopy");
     if (!$("#endoscopyForm [name=procedureDate]").value) $("#endoscopyForm [name=procedureDate]").value = localDate();
-    renderEndoscopyTable();
+    try { await loadRemoteOpd(); await loadRemoteEndoscopy(); renderEndoscopyTable(); }
+    catch (error) { console.error("Endoscopy sync failed:",error); notify("Could not load endoscopy records from the secure database."); }
   }
   function findEndoscopyVisit() {
     const receipt = $("#endoReceiptNo").value.trim().toLowerCase();
@@ -251,25 +266,32 @@
     box.classList.remove("hidden");
     return {visit,patient};
   }
-  function saveEndoscopy(form) {
+  async function saveEndoscopy(form) {
     const data = Object.fromEntries(new FormData(form).entries());
     const linked = findEndoscopyVisit();
     if (!linked) return;
     if (!data.procedureDate || !data.procedureType || !data.findings.trim()) return notify("Complete the required procedure date, type and findings.");
-    const record = {
-      id: "ENDO-" + Date.now() + "-" + Math.random().toString(36).slice(2,7),
-      visitId: linked.visit.id, patientId: linked.patient.id, receiptNo: linked.visit.receiptNo,
-      procedureDate: data.procedureDate, procedureType: data.procedureType, doctor: data.doctor.trim(),
-      indication: data.indication.trim(), findings: data.findings.trim(), impression: data.impression.trim(),
-      recommendations: data.recommendations.trim(), notes: data.notes.trim(), createdAt: new Date().toISOString()
-    };
-    db.endoscopies.push(record);
-    if (!persist()) { db.endoscopies.pop(); return; }
-    form.reset();
-    $("#endoPatientMatch").classList.add("hidden");
-    $("#endoscopyForm [name=procedureDate]").value = localDate();
-    renderEndoscopyTable();
-    notify("Endoscopy report saved for receipt " + record.receiptNo);
+    const button = form.querySelector('[type="submit"]');
+    if (button) button.disabled = true;
+    try {
+      const result = await window.CareDeskAuth.client.from("endoscopy_records").insert({
+        visit_id:linked.visit.id,procedure_date:data.procedureDate,procedure_type:data.procedureType,
+        endoscopist:data.doctor.trim() || null,indication:data.indication.trim() || null,
+        findings:data.findings.trim(),impression:data.impression.trim() || null,
+        recommendations:data.recommendations.trim() || null,notes:data.notes.trim() || null,
+        created_by:window.CareDeskAuth.profile?.id || null
+      }).select("id").single();
+      if (result.error) throw result.error;
+      await loadRemoteEndoscopy();
+      form.reset();
+      $("#endoPatientMatch").classList.add("hidden");
+      $("#endoscopyForm [name=procedureDate]").value = localDate();
+      renderEndoscopyTable();
+      notify("Endoscopy report saved for receipt " + linked.visit.receiptNo);
+    } catch (error) {
+      console.error("Endoscopy database save failed:",error);
+      notify("Could not save the endoscopy report. Check the connection and try again.");
+    } finally { if (button) button.disabled = false; }
   }
   function renderEndoscopyTable() {
     const query = ($("#endoscopySearch")?.value || "").trim().toLowerCase();
@@ -349,7 +371,7 @@
   $("#medicineSearch").addEventListener("input",renderMedicineTable);
   renderPrescriptionItems();
   window.addEventListener("caredesk:ready", async () => {
-    try { await loadRemoteOpd(); }
-    catch (error) { console.error("Initial OPD sync failed:",error); notify("Could not load OPD records from the secure database."); }
+    try { await loadRemoteOpd(); await loadRemoteEndoscopy(); }
+    catch (error) { console.error("Initial clinical data sync failed:",error); notify("Could not load clinical records from the secure database."); }
   });
 })();
