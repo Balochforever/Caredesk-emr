@@ -140,7 +140,11 @@
     if (!persist()) return;
     $("#opdForm").reset();
     $("#opdForm [name=fee]").value = "0";
-  
+    renderPatientList();
+    notify(`Registration saved with receipt ${visit.receiptNo}`);
+    openVisit(visit.id);
+  }
+
   function dateInRange(value,from,to){if(from&&(!value||value<from))return false;if(to&&(!value||value>to))return false;return true;}
   function reportMatches(values,q){return !q||values.some(v=>String(v||"").toLowerCase().includes(q));}
   function showReports(){setView("reports","Reports & Printing");renderReports();}
@@ -154,27 +158,11 @@
     $("#reportOpdTable").innerHTML=opd.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Receipt no.</th><th>Patient</th><th>Date</th><th>Doctor</th><th>Fee</th><th>Payment</th><th></th></tr></thead><tbody>'+opd.map(v=>{const p=db.patients.find(x=>x.id===v.patientId);return '<tr><td><b class="receipt-text">'+escapeHTML(v.receiptNo)+'</b></td><td><b>'+escapeHTML(p?.name||"Unknown")+'</b></td><td>'+displayDate(v.date)+'</td><td>'+escapeHTML(v.doctor||"—")+'</td><td>'+money(v.fee)+'</td><td>'+escapeHTML(v.payment)+'</td><td><button class="row-btn" data-report-open="'+escapeHTML(v.id)+'">Open / print</button></td></tr>';}).join("")+'</tbody></table></div>':'<div class="empty-state"><b>No OPD records match these filters</b></div>';
     $("#reportEndoscopyTable").innerHTML=endo.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Receipt no.</th><th>Patient</th><th>Procedure</th><th>Date</th><th>Doctor</th><th></th></tr></thead><tbody>'+endo.map(e=>'<tr><td><b class="receipt-text">'+escapeHTML(e.receiptNo)+'</b></td><td><b>'+escapeHTML(db.patients.find(p=>p.id===e.patientId)?.name||"Unknown")+'</b></td><td>'+escapeHTML(e.procedureType)+'</td><td>'+displayDate(e.procedureDate)+'</td><td>'+escapeHTML(e.doctor||"—")+'</td><td><button class="row-btn" data-report-endo="'+escapeHTML(e.id)+'">Print report</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty-state"><b>No endoscopy reports match these filters</b></div>';
     $("#reportPrescriptionTable").innerHTML=rx.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Receipt no.</th><th>Patient</th><th>Date</th><th>Doctor</th><th>Medicines</th><th></th></tr></thead><tbody>'+rx.map(r=>'<tr><td><b class="receipt-text">'+escapeHTML(r.receiptNo)+'</b></td><td><b>'+escapeHTML(db.patients.find(p=>p.id===r.patientId)?.name||"Unknown")+'</b></td><td>'+displayDate(r.date)+'</td><td>'+escapeHTML(r.doctor||"—")+'</td><td>'+(r.items||[]).length+'</td><td><button class="row-btn" data-report-rx="'+escapeHTML(r.id)+'">Print</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty-state"><b>No prescriptions match these filters</b></div>';
-    $$("[data-report-open]").forEach(b=>b.addEventListener("click",()=>{openVisit(b.dataset.reportOpen);}));
+    $$("[data-report-open]").forEach(b=>b.addEventListener("click",()=>openVisit(b.dataset.reportOpen)));
     $$("[data-report-endo]").forEach(b=>b.addEventListener("click",()=>printEndoscopy(b.dataset.reportEndo)));
     $$("[data-report-rx]").forEach(b=>b.addEventListener("click",()=>printPrescription(b.dataset.reportRx)));
   }
 
-  ["reportFrom","reportTo","reportQuery"].forEach(id=>$("#"+id).addEventListener("input",renderReports));
-  $("#clearReportFilters").addEventListener("click",()=>{$("#reportFrom").value="";$("#reportTo").value="";$("#reportQuery").value="";renderReports();});
-  $("#prescriptionForm").addEventListener("submit",e=>{e.preventDefault();savePrescription(e.currentTarget);});
-  $("#loadPrescriptionPatient").addEventListener("click",findPrescriptionVisit);
-  $("#prescriptionReceiptNo").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();findPrescriptionVisit();}});
-  $("#newPrescriptionBtn").addEventListener("click",()=>{$("#prescriptionForm").reset();$("#prescriptionItems").innerHTML="";renderPrescriptionItems();$("#prescriptionForm [name=date]").value=localDate();$("#prescriptionReceiptNo").focus();});
-  $("#addPrescriptionMedicine").addEventListener("click",addPrescriptionItem);
-  $("#prescriptionItems").addEventListener("click",e=>{if(e.target.closest(".rx-remove")){const rows=[...$("#prescriptionItems").querySelectorAll(".prescription-item")];if(rows.length>1)e.target.closest(".prescription-item").remove();else notify("At least one medicine row is required.");}});
-  $("#prescriptionSearch").addEventListener("input",renderPrescriptionTable);
-  $("#medicineForm").addEventListener("submit",e=>{e.preventDefault();saveMedicine(e.currentTarget);});
-  $("#medicineSearch").addEventListener("input",renderMedicineTable);
-  updateDashboard();
-    renderPatientList();
-    notify(`Registration saved with receipt ${visit.receiptNo}`);
-    openVisit(visit.id);
-  }
   function openVisit(visitId) {
     const visit = db.visits.find(v=>v.id===visitId);
     if (!visit) return notify("That OPD visit could not be found.");
@@ -323,6 +311,8 @@
     else if(view==="medicines")showMedicines();
     else if(view==="reports")showReports();
   }));
+  ["reportFrom","reportTo","reportQuery"].forEach(id=>$("#"+id).addEventListener("input",renderReports));
+  $("#clearReportFilters").addEventListener("click",()=>{$("#reportFrom").value="";$("#reportTo").value="";$("#reportQuery").value="";renderReports();});
   $("#prescriptionForm").addEventListener("submit",e=>{e.preventDefault();savePrescription(e.currentTarget);});
   $("#loadPrescriptionPatient").addEventListener("click",findPrescriptionVisit);
   $("#prescriptionReceiptNo").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();findPrescriptionVisit();}});
