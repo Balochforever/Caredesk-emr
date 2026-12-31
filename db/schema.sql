@@ -62,9 +62,9 @@ CREATE TABLE IF NOT EXISTS medicines (
   strength VARCHAR(80) NOT NULL DEFAULT '',
   dosage_form VARCHAR(80),
   notes TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (LOWER(name), strength)
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE UNIQUE INDEX IF NOT EXISTS medicines_name_strength_idx ON medicines (LOWER(name), strength);
 
 CREATE TABLE IF NOT EXISTS prescriptions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
