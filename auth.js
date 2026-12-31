@@ -48,6 +48,7 @@
     }
     window.CareDeskAuth.profile = staff;
     showApp(staff);
+    window.dispatchEvent(new Event("caredesk:ready"));
   }
   form.addEventListener("submit", async event => {
     event.preventDefault();
